@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abhijit's Guided Accelerator v4.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="styles.css">
+
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-3">
+                    <div class="bg-slate-800 text-white p-2 rounded-lg font-bold text-lg">AB</div>
+                    <div class="flex flex-col">
+                        <span class="font-bold text-slate-800 leading-tight">Guided Accelerator <span class="text-xs bg-green-100 text-green-700 px-1 rounded">v4.0</span></span>
+                        <span class="text-xs text-slate-500">Tailored for Abhijit Banerjee</span>
+                    </div>
+                </div>
+                
+                <!-- Desktop Nav -->
+                <div class="hidden md:flex space-x-2">
+                    <button onclick="window.app.nav('dashboard')" id="nav-dashboard" class="tab-active px-4 py-2 text-sm rounded-t-md transition-colors">Current Status</button>
+                    <button onclick="window.app.nav('schedule')" id="nav-schedule" class="tab-inactive px-4 py-2 text-sm rounded-t-md transition-colors">Learning Path</button>
+                    <button onclick="window.app.nav('exam')" id="nav-exam" class="tab-inactive px-4 py-2 text-sm rounded-t-md transition-colors">CV Defense</button>
+                    <button onclick="window.app.nav('project')" id="nav-project" class="tab-inactive px-4 py-2 text-sm rounded-t-md transition-colors">Capstone</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- DASHBOARD -->
+        <div id="view-dashboard" class="space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-800">Your Personal Learning Guide</h1>
+                    <p class="text-slate-500 max-w-2xl">
+                        This plan interleaves your <strong>CV skills</strong> (Java, SQL, Selenium, Mockito) with <strong>New Skills</strong> (React, Advanced Spring Boot) to ensure you are interview-ready.
+                    </p>
+                </div>
+                <div class="text-center bg-blue-50 px-6 py-3 rounded-xl border border-blue-100">
+                    <div class="text-3xl font-bold text-blue-600" id="dash-days-left">31</div>
+                    <div class="text-xs text-blue-400 uppercase font-bold tracking-wider">Days To Goal</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Progress -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 lg:col-span-1">
+                    <h3 class="font-bold text-slate-800 mb-4">Progress Tracker</h3>
+                    <div class="relative h-48 w-full">
+                        <canvas id="progressChart"></canvas>
+                    </div>
+                    <div id="progress-text" class="text-center mt-4 text-sm font-medium text-slate-600">0% Completed</div>
+                </div>
+
+                <!-- Next Task (The "Guide" Component) -->
+                <div class="bg-slate-900 rounded-2xl p-6 text-white shadow-lg lg:col-span-2 relative overflow-hidden flex flex-col justify-center">
+                    <div class="absolute top-0 right-0 p-8 opacity-5 text-9xl font-bold">GO</div>
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-2 mb-3 text-emerald-400 text-xs font-bold uppercase tracking-wide">
+                            <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span> Recommended Next Step
+                        </div>
+                        <h2 class="text-2xl font-bold mb-2" id="next-task-title">Loading...</h2>
+                        <div class="prose prose-invert prose-sm max-w-none mb-6 text-slate-300" id="next-task-desc">
+                            Fetching your personalized curriculum...
+                        </div>
+                        <button onclick="window.app.nav('schedule')" class="bg-white text-slate-900 px-5 py-2.5 rounded-lg font-bold hover:bg-slate-100 transition-colors w-fit flex items-center gap-2">
+                            Open Full Guide <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCHEDULE -->
+        <div id="view-schedule" style="display:none;" class="space-y-6">
+            <div class="flex flex-col md:flex-row justify-between items-end bg-white p-4 rounded-xl shadow-sm border border-slate-200 gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800">31-Day Guided Path</h2>
+                    <p class="text-sm text-slate-500">Blue = New Skills. Green = CV Revision. Click a day for your daily guide.</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="window.app.reset()" class="text-xs text-slate-400 underline hover:text-red-500 px-2">Reset</button>
+                    <button onclick="window.app.emergency()" class="bg-red-50 text-red-600 px-4 py-2 rounded-lg border border-red-100 text-sm font-medium hover:bg-red-100 flex items-center gap-2">
+                        <span>🚑</span> I need a break / Emergency
+                    </button>
+                </div>
+            </div>
+
+            <!-- Calendar Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3" id="calendar-grid">
+                <!-- JS Populated -->
+            </div>
+
+            <!-- DAILY GUIDE MODAL -->
+            <div id="task-detail" style="display: none;" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+                <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto flex flex-col">
+                    <!-- Header -->
+                    <div class="p-6 border-b border-slate-100 flex justify-between items-start bg-slate-50 rounded-t-2xl">
+                        <div>
+                            <span id="detail-day-badge" class="bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded mb-2 inline-block">DAY 1</span>
+                            <h3 class="text-2xl font-bold text-slate-800" id="detail-title">Topic Title</h3>
+                        </div>
+                        <button onclick="document.getElementById('task-detail').style.display='none'" class="text-slate-400 hover:text-slate-600 p-2">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                    
+                    <!-- Content -->
+                    <div class="p-6 space-y-6">
+                        <!-- The Guide Content -->
+                        <div id="detail-guide" class="prose prose-slate max-w-none text-sm">
+                            <!-- Populated by JS -->
+                        </div>
+
+                        <!-- Action Button -->
+                        <div class="pt-4 border-t border-slate-100">
+                            <button id="btn-complete-day" class="w-full py-3 rounded-xl font-bold text-white shadow-md transition-all transform active:scale-95 flex items-center justify-center gap-2">
+                                Mark as Complete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXAM / CV DEFENSE -->
+        <div id="view-exam" style="display:none;" class="space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">CV Defense & Quiz</h2>
+                        <p class="text-slate-500">Practice questions tailored to your resume claims + new learnings.</p>
+                    </div>
+                    <div class="flex gap-2 mt-4 md:mt-0">
+                        <select id="exam-topic-select" class="bg-slate-50 border border-slate-300 text-slate-700 py-2 px-4 rounded-lg">
+                            <option value="all">Mix: All Topics</option>
+                            <option value="cv_defense">CV Specific (Legacy/Tools)</option>
+                            <option value="java_core">Java Core</option>
+                            <option value="spring">Spring Boot</option>
+                            <option value="react">React.js</option>
+                        </select>
+                        <button onclick="window.app.startExam()" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-blue-700 shadow-md">Start Session</button>
+                    </div>
+                </div>
+
+                <!-- Exam Interface -->
+                <div id="exam-interface" style="display: none;">
+                    <div class="border border-slate-200 rounded-2xl p-8 bg-white shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-slate-100"><div id="exam-bar" class="h-full bg-blue-500 transition-all duration-300" style="width:0%"></div></div>
+                        
+                        <div class="mb-6">
+                            <span id="exam-tag" class="text-xs font-bold uppercase tracking-wider text-blue-500 bg-blue-50 px-2 py-1 rounded">TOPIC</span>
+                        </div>
+                        
+                        <h3 class="text-xl md:text-2xl font-medium text-slate-800 mb-8 leading-relaxed" id="exam-question">Question?</h3>
+                        
+                        <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 mb-8 relative group min-h-[100px] flex items-center justify-center text-center">
+                            <div id="exam-answer-overlay" class="absolute inset-0 bg-white/90 backdrop-blur-[2px] flex items-center justify-center cursor-pointer z-10 hover:bg-white/80 transition-colors" onclick="this.style.display='none'">
+                                <span class="font-bold text-slate-600 flex items-center gap-2"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg> Reveal Answer</span>
+                            </div>
+                            <p id="exam-answer" class="text-slate-700 text-left w-full">Answer Text...</p>
+                        </div>
+
+                        <div class="flex justify-between items-center">
+                            <button onclick="window.app.nextQuestion(false)" class="text-slate-500 hover:text-slate-800 font-medium px-4">Review Later</button>
+                            <button onclick="window.app.nextQuestion(true)" class="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-xl font-bold shadow-md transition-colors flex items-center gap-2">
+                                <span>I Mastered This</span> <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="exam-empty" class="text-center py-12">
+                    <div class="inline-block p-4 bg-slate-50 rounded-full mb-4 text-4xl">🎓</div>
+                    <h3 class="text-lg font-bold text-slate-700">Ready to practice?</h3>
+                    <p class="text-slate-500">Select a topic above. Questions are tailored to your CV and the 31-day curriculum.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CAPSTONE PROJECT -->
+        <div id="view-project" style="display:none;" class="space-y-6">
+             <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex items-center gap-4 mb-6 border-b pb-6">
+                    <div class="bg-indigo-600 text-white p-3 rounded-xl">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Project: SmartBench Manager</h2>
+                        <p class="text-slate-500">A Full Stack App to demonstrate your old strengths (Java/SQL) and new skills (React/Cloud).</p>
+                    </div>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-800 mb-3 flex items-center gap-2">
+                            <span class="w-2 h-2 bg-blue-500 rounded-full"></span> Frontend (New Skill)
+                        </h3>
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-100 text-sm text-slate-600 space-y-2">
+                            <p><strong>Goal:</strong> Prove you can build modern UIs.</p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>React 18 + Vite:</strong> Fast, modern setup.</li>
+                                <li><strong>Tailwind CSS:</strong> For styling (like this dashboard).</li>
+                                <li><strong>Axios:</strong> To consume your Spring Boot APIs.</li>
+                                <li><strong>Context API:</strong> To manage User Login state.</li>
+                                <li><strong>Features:</strong> Dashboard Grid, "Bench Aging" calculator, Employee Search.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-800 mb-3 flex items-center gap-2">
+                            <span class="w-2 h-2 bg-green-500 rounded-full"></span> Backend (CV Strength)
+                        </h3>
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-100 text-sm text-slate-600 space-y-2">
+                            <p><strong>Goal:</strong> Prove your depth in Java & Architecture.</p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>Spring Boot 3:</strong> The core.</li>
+                                <li><strong>Spring Security:</strong> JWT implementation (Critical).</li>
+                                <li><strong>JUnit 5 & Mockito:</strong> <span class="text-green-600 font-bold">Write tests for Service Layer (As per CV).</span></li>
+                                <li><strong>Swagger/OpenAPI:</strong> <span class="text-green-600 font-bold">Document APIs (As per CV).</span></li>
+                                <li><strong>Database:</strong> H2 (Dev) / MySQL (Prod).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+             </div>
+        </div>
+
+    </main>
+
+    <!-- LOGIC -->
+    <script src="script.js">
+        </script>
+</body>
+</html>

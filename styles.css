@@ -1,0 +1,63 @@
+:root { 
+    --primary: #3b82f6; 
+    --bg-glass: rgba(255, 255, 255, 0.95); 
+}
+
+body { 
+    font-family: 'Inter', sans-serif; 
+    background-color: #f8fafc; 
+    color: #1e293b; 
+}
+
+code { 
+    font-family: 'JetBrains Mono', monospace; 
+    font-size: 0.85em; 
+    background: #e2e8f0; 
+    padding: 2px 4px; 
+    border-radius: 4px; /* Fixed standard CSS property */
+}
+
+/* Interactive Elements */
+.tab-active { 
+    color: #2563eb; 
+    border-bottom: 2px solid #2563eb; 
+    font-weight: 600; 
+    background-color: #eff6ff; 
+}
+
+.tab-inactive { 
+    color: #64748b; 
+    border-bottom: 2px solid transparent; 
+}
+
+.tab-inactive:hover { 
+    color: #1e293b; 
+    background-color: #f1f5f9; 
+}
+
+.card-hover:hover { 
+    transform: translateY(-2px); 
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); 
+    transition: all 0.2s ease; 
+}
+
+/* Utilities */
+.pattern-warning { 
+    background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(251, 191, 36, 0.1) 10px, rgba(251, 191, 36, 0.1) 20px); 
+}
+
+.pattern-emergency { 
+    background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(239, 68, 68, 0.1) 10px, rgba(239, 68, 68, 0.1) 20px); 
+}
+
+/* Modal Transitions */
+.modal-enter { 
+    opacity: 0; 
+    transform: scale(0.95); 
+}
+
+.modal-enter-active { 
+    opacity: 1; 
+    transform: scale(1); 
+    transition: all 0.2s ease-out; 
+}
